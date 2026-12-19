@@ -1,73 +1,94 @@
-# Welcome to your Lovable project
+<img src="docs/brand/banner.svg" alt="CrisisCoach — scenario-based practice with AI-assisted feedback" width="100%">
 
-## Project info
+**CrisisCoach is a scenario-based practice app that turns a decision into feedback, and a session into a reflection.**
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+<p>
+  <a href="#getting-started"><strong>Run it locally</strong></a> &nbsp;·&nbsp;
+  <a href="#how-it-works"><strong>How it works</strong></a>
+</p>
 
-## How can I edit this code?
+## Why it exists
 
-There are several ways of editing your application.
+Knowing what to do in an emergency is different from deciding under stress. CrisisCoach lets a learner practise that decision in a calm setting, then explains why a response helps or harms, and shows how their choices add up over a session.
 
-**Use Lovable**
+## What it does
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- **Scenarios** — 60 multiple-choice scenarios across 12 categories: women safety, animal safety, road accidents, campus emergencies, natural disasters, fire emergencies, mental and emotional crisis, laboratory safety, environmental hazards, home safety, medical emergencies and electrical hazards.
+- **AI-assisted feedback** — after each answer, a coach returns a tone, a key takeaway, an explanation, a practical tip and a realistic consequence of the learner's specific choice.
+- **Training aids** — a training-mode toggle, a confidence meter, a consequence display and a decision-pattern insight.
+- **After-action report** — a reflection built from the decisions stored for the session.
+- **Progress** — accounts with per-category progress and a dashboard.
 
-Changes made via Lovable will be committed automatically to this repo.
+## How it works
 
-**Use your preferred IDE**
+```mermaid
+flowchart LR
+    A[React + TypeScript UI] --> B[Scenario and quiz flow]
+    B --> C[Supabase Auth session]
+    C --> D[evaluate-answer Edge Function]
+    D --> E[Verify user and validate input]
+    E --> F[AI model]
+    F --> G[Structured feedback JSON]
+    G --> H[(decision_logs)]
+    H --> I[After-action report]
+```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+| Look at | To see |
+|:--|:--|
+| [`src/data/scenarios.ts`](src/data/scenarios.ts) | The scenario content model and the scenarios themselves |
+| [`src/pages/Quiz.tsx`](src/pages/Quiz.tsx) | The decision flow, the Edge Function call and decision logging |
+| [`supabase/functions/evaluate-answer`](supabase/functions/evaluate-answer/index.ts) | Session check, input validation and the model call |
+| [`src/pages/AfterActionReport.tsx`](src/pages/AfterActionReport.tsx) | The report assembled from stored decisions |
+| [`src/components/training`](src/components/training) | Confidence meter, consequence display and decision-pattern insight |
+| [`supabase/migrations`](supabase/migrations) | The `profiles`, `user_progress` and `decision_logs` tables |
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+**A note on authentication.** The `evaluate-answer` function is configured with `verify_jwt = false` in [`supabase/config.toml`](supabase/config.toml), because it performs its own check instead: it requires an `Authorization` header and rejects the request unless Supabase confirms a signed-in user.
 
-Follow these steps:
+## Built with
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+| Layer | Technologies |
+|:--|:--|
+| Frontend | React 18 · TypeScript · Vite · Tailwind CSS · shadcn/ui |
+| Backend | Supabase Auth and Postgres · Edge Functions (Deno) |
+| AI | Gemini 2.5 Flash through the Lovable AI Gateway |
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+The project was originally scaffolded in [Lovable](https://lovable.dev).
 
-# Step 3: Install the necessary dependencies.
-npm i
+## Getting started
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+git clone https://github.com/eeshajeyaraj-bot/Crisis-Coach-Simulator-.git
+cd Crisis-Coach-Simulator-
+npm install
+cp .env.example .env   # then add your own Supabase values
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The app reads these variables:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```env
+VITE_SUPABASE_URL=
+VITE_SUPABASE_PUBLISHABLE_KEY=
+VITE_SUPABASE_PROJECT_ID=
+```
 
-**Use GitHub Codespaces**
+**AI feedback.** Deploy the Edge Function to your own Supabase project and set its secret there. The function reads `LOVABLE_API_KEY` from the function environment, so the key never reaches the browser.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```bash
+supabase functions deploy evaluate-answer
+supabase secrets set LOVABLE_API_KEY=your-key
+```
 
-## What technologies are used for this project?
+Other scripts: `npm run build`, `npm run lint`, `npm run preview`.
 
-This project is built with:
+## Security
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Only the Supabase **publishable** key belongs in the browser. Never commit service-role keys or the AI gateway key; keep them in Supabase secrets.
 
-## How can I deploy this project?
+## About
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+A team project. See the [commit history](https://github.com/eeshajeyaraj-bot/Crisis-Coach-Simulator-/commits/main) for individual contributions.
 
-## Can I connect a custom domain to my Lovable project?
+---
 
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+<sub>Part of the <a href="https://github.com/eeshajeyaraj-bot">EB.</a> project portfolio.</sub>
